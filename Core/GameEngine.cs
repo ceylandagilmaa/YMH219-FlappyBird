@@ -26,7 +26,13 @@ public class GameEngine
     private float _bobTimer;
 
     private const float PipeSpawnInterval = 1.65f; // Saniye cinsinden yeni boru çıkma sıklığı
-    private const float GameSpeed = 165f;          // Piksel/saniye cinsinden yatay hız
+    private const float BaseSpeed = 165f;          // Piksel/saniye cinsinden taban hız
+
+    /// <summary>
+    /// Seviye ilerledikçe hızı dinamik artıran özellik (İsteğe bağlı föy geliştirmesi).
+    /// </summary>
+    public int CurrentLevel => (_scoreManager.CurrentScore / 5) + 1;
+    public float CurrentSpeed => Math.Min(270f, BaseSpeed + ((CurrentLevel - 1) * 14f));
 
     public int ScreenWidth => _screenWidth;
     public int ScreenHeight => _screenHeight;
@@ -145,7 +151,7 @@ public class GameEngine
     private void UpdateReadyState(float deltaTime)
     {
         // Zemin kaymaya devam eder
-        _ground.UpdateScroll(deltaTime, GameSpeed);
+        _ground.UpdateScroll(deltaTime, BaseSpeed);
 
         // Kuş tatlı bir sinüs dalgasıyla havada asılı salınır
         _bobTimer += deltaTime * 5f;
@@ -154,11 +160,13 @@ public class GameEngine
 
     private void UpdatePlayingState(float deltaTime)
     {
+        float currentSpeed = CurrentSpeed;
+
         // Kuş fiziğini güncelle
         _bird.Update(deltaTime);
 
         // Zemin animasyonunu güncelle
-        _ground.UpdateScroll(deltaTime, GameSpeed);
+        _ground.UpdateScroll(deltaTime, currentSpeed);
 
         // Tavan çarpışma kontrolü
         if (_bird.Y < 0)
@@ -186,7 +194,7 @@ public class GameEngine
         for (int i = _pipes.Count - 1; i >= 0; i--)
         {
             var pair = _pipes[i];
-            pair.Update(deltaTime, GameSpeed);
+            pair.Update(deltaTime, currentSpeed);
 
             // Kuş borunun ortasını geçtiğinde skor kazan
             if (!pair.HasScored && _bird.X > pair.X + (PipePair.PipeWidth / 2f))
@@ -270,11 +278,11 @@ public class GameEngine
                 break;
 
             case GameState.Playing:
-                SpriteRenderer.DrawPlayingScore(g, _scoreManager.CurrentScore, _screenWidth);
+                SpriteRenderer.DrawPlayingScore(g, _scoreManager.CurrentScore, _screenWidth, CurrentLevel);
                 break;
 
             case GameState.Paused:
-                SpriteRenderer.DrawPlayingScore(g, _scoreManager.CurrentScore, _screenWidth);
+                SpriteRenderer.DrawPlayingScore(g, _scoreManager.CurrentScore, _screenWidth, CurrentLevel);
                 SpriteRenderer.DrawPauseScreen(g, _screenWidth, _screenHeight);
                 break;
 

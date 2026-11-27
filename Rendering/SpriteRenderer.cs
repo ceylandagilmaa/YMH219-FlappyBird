@@ -69,14 +69,14 @@ public static class SpriteRenderer
     }
 
     /// <summary>
-    /// Oyun sırasında ekranın üst ortasında büyük skor sayısını çizer.
+    /// Oyun sırasında ekranın üst ortasında büyük skor sayısını ve mevcut seviyeyi çizer.
     /// </summary>
-    public static void DrawPlayingScore(System.Drawing.Graphics g, int score, int screenWidth)
+    public static void DrawPlayingScore(System.Drawing.Graphics g, int score, int screenWidth, int level = 1)
     {
         string text = score.ToString();
         SizeF size = g.MeasureString(text, LargeScoreFont);
         float x = (screenWidth - size.Width) / 2f;
-        float y = 50f;
+        float y = 45f;
 
         // Dış siyah gölge / kontur efekti
         for (int ox = -3; ox <= 3; ox++)
@@ -95,6 +95,18 @@ public static class SpriteRenderer
         using (SolidBrush whiteBrush = new SolidBrush(Color.White))
         {
             g.DrawString(text, LargeScoreFont, whiteBrush, x, y);
+        }
+
+        // Seviye Rozeti (İsteğe bağlı özellik)
+        string levelText = $"SEVİYE {level}";
+        using (SolidBrush lvlBg = new SolidBrush(Color.FromArgb(140, 0, 0, 0)))
+        {
+            g.FillRectangle(lvlBg, (screenWidth - 90) / 2, 18, 90, 22);
+        }
+        using (SolidBrush lvlText = new SolidBrush(Color.FromArgb(255, 235, 59)))
+        {
+            StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+            g.DrawString(levelText, UiFont, lvlText, new RectangleF((screenWidth - 90) / 2, 18, 90, 22), sf);
         }
     }
 
